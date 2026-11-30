@@ -1,25 +1,4 @@
-/* Base Styles */
 @import "./styles/base/base.css";
-
-/* Utils */
-@import "./styles/utils/animations.css";
-
-/* Layout Components */
-@import "./styles/layout/navbar.css";
-@import "./styles/layout/footer.css";
-@import "./styles/layout/modal.css";
-
-/* Home Page Sections */
-@import "./styles/home/sections.css";
-@import "./styles/home/hero.css";
-@import "./styles/home/about.css";
-@import "./styles/home/services.css";
-@import "./styles/home/advantages.css";
-@import "./styles/home/contact.css";
-
-/* Other Pages */
-@import "./styles/pages/solar.css";
-@import "./styles/pages/fire-safety.css";
-
-/* Responsive Fixes (Should be last) */
-@import "./styles/utils/responsive.css";
+@import "./styles/layout/site-shell.css";
+@import "./styles/pages/site-pages.css";
+@import "./styles/pages/information.css";

@@ -1,86 +1,43 @@
-import { HighlightIcon } from "../HighlightIcon";
+import { ArrowUpRight } from "lucide-react";
+import { PageLink } from "../PageLink";
+
+const brands = [
+  { name: "ABB", file: "abb.png", width: 742, height: 285 },
+  { name: "Schneider Electric", file: "schneider-electric.svg", width: 218, height: 64 },
+  { name: "Siemens", file: "siemens.svg", width: 1000, height: 159, treatment: "brand-logo-dark" },
+  { name: "Busbar Trunking (BBT)", file: "busbar-trunking.jpg", width: 369, height: 369, treatment: "brand-product-image" },
+  { name: "PCJ Industries", file: "pcj-industries.jpg", width: 693, height: 99 },
+];
 
 export function AboutSection() {
   return (
-    <section className="about" id="about">
-      <div className="section-label">
-        <span>About Good Deal</span>
-      </div>
-      <h2 className="section-title reveal">
-        Bridging Global Innovation
-        <br />
-        with <em>Local Expertise</em>
-      </h2>
-      <div className="about-grid">
-        <div className="about-text reveal">
-          <p>
-            GOOD DEAL is a premier, multi-disciplinary engineering and supply-chain firm headquartered in Dhaka,
-            Bangladesh. As a <strong>Direct Importer and Authorized Partner</strong>, we bridge the gap between
-            global technological innovations and local industrial requirements.
-          </p>
-          <p>
-            By sourcing premium components directly from world-class manufacturers such as{" "}
-            <strong>ABB, Schneider Electric, and Siemens</strong>, and integrating them with expert engineering, we
-            ensure the highest standards of safety, efficiency, and sustainability.
-          </p>
-          <p>
-            We are the <strong>authorized partner of PCJ Industries Co., Ltd. (Thailand)</strong> for the Bangladesh
-            territory, bringing internationally certified fire and life safety solutions to the local market.
-          </p>
-          <div className="divider" />
-          <div className="partners">
-            <div className="partners-label">Authorized Partners &amp; Direct Importers</div>
-            <div className="partner-logos">
-              <div className="partner-tag">ABB — Switzerland</div>
-              <div className="partner-tag">Schneider Electric — France</div>
-              <div className="partner-tag">Siemens — Germany</div>
-              <div className="partner-tag">BBT</div>
-              <div className="partner-tag">PCJ Industries — Thailand</div>
-            </div>
-          </div>
+    <section className="section about-section" id="about" aria-labelledby="about-heading">
+      <div className="container about-layout" data-reveal>
+        <div className="about-image">
+          <img src="/images/construction.jpg" alt="Steel framing at an industrial construction site" width="1376" height="768" loading="lazy" />
         </div>
-
-        <div className="about-highlights reveal">
-          <div className="highlight-card">
-            <div className="hc-icon">
-              <HighlightIcon name="compliance" />
-            </div>
-            <h4>International Compliance</h4>
-            <p>
-              All projects strictly adhere to IEC, NFPA, and BNBC safety and quality benchmarks — ensuring global
-              standards on every installation.
-            </p>
-          </div>
-          <div className="highlight-card">
-            <div className="hc-icon">
-              <HighlightIcon name="import" />
-            </div>
-            <h4>Direct Import Advantage</h4>
-            <p>
-              We eliminate middlemen by importing core components directly, guaranteeing 100% genuine products with
-              full manufacturer warranties.
-            </p>
-          </div>
-          <div className="highlight-card">
-            <div className="hc-icon">
-              <HighlightIcon name="sustainable" />
-            </div>
-            <h4>Sustainable Focus</h4>
-            <p>
-              Dedicated to supporting "Green Factory" initiatives through energy-efficient systems, solar EPC, and
-              sustainable engineering practices.
-            </p>
-          </div>
-          <div className="highlight-card">
-            <div className="hc-icon">
-              <HighlightIcon name="expertise" />
-            </div>
-            <h4>Technical Expertise</h4>
-            <p>
-              A team of seasoned engineers committed to technical precision, operational excellence, and continuous
-              client support.
-            </p>
-          </div>
+        <div className="about-copy">
+          <h2 id="about-heading">Global technology.<br />Local engineering.</h2>
+          <p>Good Deal is an engineering and supply-chain firm based in Dhaka, Bangladesh. We source genuine equipment directly from international manufacturers and support projects from design and procurement through installation and maintenance.</p>
+          <p>We source components from ABB, Schneider Electric and Siemens. We also supply fire and life safety systems, including fire steel doors from PCJ Industries Co., Ltd. (Thailand).</p>
+          <PageLink to="/authorized-agent" className="text-link">View authorized partnership <ArrowUpRight size={17} aria-hidden="true" /></PageLink>
+        </div>
+      </div>
+      <div className="container">
+        <div className="manufacturers" data-reveal>
+          <h3 id="manufacturer-heading">Manufacturers and equipment</h3>
+          <ul aria-labelledby="manufacturer-heading">
+            {brands.map(({ name, file, width, height, treatment }) => (
+              <li key={name}>
+                <figure className="brand-card">
+                  <div className={treatment ? `brand-media ${treatment}` : "brand-media"}>
+                    <img src={`/images/brands/${file}`} alt="" width={width} height={height} loading="lazy" decoding="async" />
+                  </div>
+                  <figcaption>{name}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

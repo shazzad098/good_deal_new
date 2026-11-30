@@ -1,62 +1,48 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { useReveal } from "../hooks/useReveal";
+import { ArrowUpRight } from "lucide-react";
+import { PageLink } from "../components/PageLink";
+import { FaqSection, PlanningSection } from "../components/InformationSections";
+import { PageBanner, ProjectCallout } from "../components/PageSections";
+import { agentQuestions } from "../data/companyGuides";
+import { references } from "../data/engineeringGuides";
+import { usePageTitle } from "../hooks/usePageTitle";
+
+const certificate = "/images/Agents/pcj.jpeg";
 
 export default function AuthorizedAgent() {
-  useReveal();
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+  usePageTitle("Authorized Agent");
 
   return (
     <>
-      {/* NAV */}
-      <nav className="gd-nav" style={{ position: "sticky", top: 0 }}>
-        <Link to="/" className="nav-logo" style={{ textDecoration: "none" }}>
-          <span className="brand">Good Deal</span>
-          <span className="tagline">Engineering Excellence</span>
-        </Link>
-        <Link to="/" className="nav-cta" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <ArrowLeft size={14} />
-          Back to Home
-        </Link>
-      </nav>
-
-      {/* HEADER */}
-      <section className="hero" style={{ minHeight: "30vh", padding: "120px 6% 60px", background: "var(--dark)" }}>
-        <div className="hero-bg-glow" style={{ top: "-100px", left: "-100px" }} />
-        <div className="hero-inner" style={{ gridTemplateColumns: "1fr" }}>
-          <div className="hero-content" style={{ maxWidth: "800px", margin: "0 auto", textAlign: "center" }}>
-            <h1 className="reveal">
-              Authorized <em>Agent</em>
-            </h1>
-          </div>
+      <PageBanner
+        title="Authorized agent"
+        description="PCJ Industries Co., Ltd. (Thailand) issued Good Deal a letter of authorization to sell its fire steel doors in Bangladesh."
+        image="/images/site/agent-banner.webp"
+      />
+      <section className="section container agent-layout" aria-labelledby="partner-heading" data-reveal>
+        <div>
+          <p className="eyebrow">Fire &amp; life safety partner</p>
+          <h2 id="partner-heading">PCJ Industries Co., Ltd.</h2>
+          <p>The authorization letter is dated December 20, 2024. It covers the sale of PCJ Industries fire steel doors in Bangladesh.</p>
+          <PageLink className="text-link" to="/fire-life-safety-solutions">Explore fire and life safety <ArrowUpRight size={17} aria-hidden="true" /></PageLink>
         </div>
+        <a className="certificate-link" href={certificate} target="_blank" rel="noopener noreferrer" aria-label="View the PCJ authorization certificate in a new tab">
+          <figure className="certificate">
+            <img src={certificate} alt="PCJ Industries authorization certificate issued to Good Deal" width="720" height="860" />
+            <figcaption>View full certificate <ArrowUpRight size={16} aria-hidden="true" /></figcaption>
+          </figure>
+        </a>
       </section>
-
-      {/* CONTENT SECTION */}
-      <section className="services" style={{ paddingTop: "80px", paddingBottom: "120px", display: "flex", justifyContent: "center" }}>
-        <div className="reveal" style={{ maxWidth: "800px", width: "100%", padding: "0 6%" }}>
-          <img 
-            src="/images/Agents/pcj.jpeg" 
-            alt="Authorized Agent" 
-            style={{ width: "100%", height: "auto", borderRadius: "12px", boxShadow: "0 10px 30px rgba(0,0,0,0.5)" }} 
-          />
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="gd-footer">
-        <div className="footer-brand">
-          <div className="brand">Good Deal</div>
-          <div className="sub">Engineered Excellence · Est. 2023</div>
-        </div>
-        <div className="footer-copy">
-          &copy; {new Date().getFullYear()} Good Deal · Tejgaon, Dhaka, Bangladesh
-        </div>
-      </footer>
+      <PlanningSection
+        application="Fire door quotations start with the openings that need to be protected. Use the approved door schedule to identify each opening, its dimensions and the assembly requirements set by the project’s fire strategy."
+        inputs={[
+          "Door opening references, sizes and quantities",
+          "Required rating and door swing or handing",
+          "Frame, glazing and hardware requirements",
+          "Delivery location, timeline and whether fitting is in scope",
+        ]}
+      />
+      <FaqSection title="Fire door questions" items={agentQuestions} references={[references.fireDoors]} />
+      <ProjectCallout />
     </>
   );
 }

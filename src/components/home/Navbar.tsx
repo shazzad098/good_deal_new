@@ -1,71 +1,80 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ContactForm } from "../ContactForm";
+import { useRef, useState } from "react";
+import { ArrowUpRight, Building2, ChevronRight, House, Menu, ShieldCheck, Wrench, X, BadgeCheck } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import { PageLink } from "../PageLink";
+import { services } from "../../data/services";
+import { sitePages } from "../../data/sitePages";
 
-export function Navbar() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+const navigation = [
+  { ...sitePages.home, Icon: House },
+  { ...sitePages.about, Icon: Building2 },
+  { ...sitePages.services, Icon: Wrench },
+  { ...sitePages.advantages, Icon: ShieldCheck },
+  { ...sitePages.agent, Icon: BadgeCheck },
+];
 
+export function Wordmark() {
   return (
     <>
-      <nav className="gd-nav">
-        <div className="nav-logo">
-          <span className="brand">Good Deal</span>
-          <span className="tagline">Engineering Excellence</span>
-        </div>
-        
-        <ul className="nav-links">
-          <li><Link to="/#about">About</Link></li>
-          <li><Link to="/services">Services</Link></li>
-          <li><Link to="/#advantages">Why Us</Link></li>
-          <li><Link to="/authorized-agent">Authorized Agent</Link></li>
-          <li><Link to="/#contact">Contact</Link></li>
-        </ul>
-        
-        <a href="#contact" className="nav-cta" onClick={(e) => { e.preventDefault(); setIsModalOpen(true); }}>
-          Get in Touch
-        </a>
-
-        {/* Hamburger Icon */}
-        <button 
-          className={`hamburger ${isMobileMenuOpen ? 'active' : ''}`} 
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle menu"
-        >
-          <span className="bar"></span>
-          <span className="bar"></span>
-          <span className="bar"></span>
-        </button>
-
-        {/* Mobile Dropdown Menu */}
-        <div className={`mobile-menu ${isMobileMenuOpen ? 'open' : ''}`}>
-          <ul className="mobile-nav-links">
-            <li><Link to="/#about" onClick={() => setIsMobileMenuOpen(false)}>About</Link></li>
-            <li><Link to="/services" onClick={() => setIsMobileMenuOpen(false)}>Services</Link></li>
-            <li><Link to="/#advantages" onClick={() => setIsMobileMenuOpen(false)}>Why Us</Link></li>
-            <li><Link to="/authorized-agent" onClick={() => setIsMobileMenuOpen(false)}>Authorized Agent</Link></li>
-            <li><Link to="/#contact" onClick={() => setIsMobileMenuOpen(false)}>Contact</Link></li>
-          </ul>
-          <a href="#contact" className="mobile-nav-cta nav-cta" onClick={(e) => { 
-            e.preventDefault(); 
-            setIsMobileMenuOpen(false);
-            setIsModalOpen(true); 
-          }}>
-            Get in Touch
-          </a>
-        </div>
-      </nav>
-
-      {/* MODAL */}
-      {isModalOpen && (
-        <div className="modal-overlay" onClick={() => setIsModalOpen(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setIsModalOpen(false)}>✕</button>
-            <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "32px", color: "var(--gold)", marginBottom: "24px", fontWeight: 400 }}>Send an Inquiry</h3>
-            <ContactForm />
-          </div>
-        </div>
-      )}
+      <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+      <span className="brand-text"><strong>GOOD DEAL<span>.</span></strong><small>Engineering &amp; Supply</small></span>
     </>
+  );
+}
+
+export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
+  const currentPath = pathname.replace(/\/+$/, "") || "/";
+
+  return (
+    <header className="site-header">
+      <div className="container header-inner" onKeyDown={(event) => {
+        if (event.key === "Escape" && menuOpen) {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}>
+        <PageLink to="/" className="wordmark" aria-label="Good Deal home"><Wordmark /></PageLink>
+        <button
+          className="menu-toggle"
+          ref={menuButton}
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span>{menuOpen ? "Close" : "Menu"}</span>
+          {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+        </button>
+        {menuOpen && <div className="menu-scrim" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
+        <nav id="primary-nav" className={`primary-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
+          <ul>
+            {navigation.map(({ label, path, Icon }) => {
+              const sectionActive = path === sitePages.services.path && services.some((service) =>
+                currentPath === service.path || currentPath.startsWith(`${service.path}/`));
+              return (
+                <li key={path}>
+                  <PageLink to={path} onClick={() => setMenuOpen(false)} aria-current={currentPath === path ? "page" : sectionActive ? "true" : undefined}>
+                    <span className="mobile-nav-icon"><Icon size={18} aria-hidden="true" /></span>
+                    {label} <ChevronRight className="mobile-link-arrow" size={16} aria-hidden="true" />
+                  </PageLink>
+                </li>
+              );
+            })}
+          </ul>
+          <PageLink
+            to={sitePages.contact.path}
+            className="button button-dark header-cta"
+            onClick={() => setMenuOpen(false)}
+            aria-current={currentPath === sitePages.contact.path ? "page" : undefined}
+          >
+            Contact <ArrowUpRight size={16} aria-hidden="true" />
+          </PageLink>
+        </nav>
+      </div>
+    </header>
   );
 }

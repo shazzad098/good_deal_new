@@ -1,86 +1,105 @@
-import { useState, type FormEvent } from "react";
-import { sendInquiry, INQUIRY_EMAIL } from "../lib/sendInquiry";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { services } from "../data/services";
+import { sendInquiry, SALES_EMAIL } from "../lib/sendInquiry";
 
-export function ContactForm() {
-  const [submitting, setSubmitting] = useState(false);
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+export function ContactForm({ initialService = "", initialTopic = "" }: {
+  initialService?: string;
+  initialTopic?: string;
+}) {
+  const id = useId();
+  const submitting = useRef(false);
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const selectedService = services.find((service) => service.path === initialService)?.title ?? "";
 
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (submitting) return;
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting.current) return;
 
-    const form = e.currentTarget;
-    const fd = new FormData(form);
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const field = (key: string) => String(fields.get(key) ?? "").trim();
+    const message = form.elements.namedItem("message") as HTMLTextAreaElement;
 
-    setSubmitting(true);
-    setStatus("idle");
-    setMessage("");
+    if (!field("message")) {
+      message.setCustomValidity("Please describe your project.");
+      message.reportValidity();
+      return;
+    }
+
+    submitting.current = true;
+    setStatus("submitting");
 
     try {
       await sendInquiry({
-        name: String(fd.get("name") || ""),
-        company: String(fd.get("company") || ""),
-        email: String(fd.get("email") || ""),
-        phone: String(fd.get("phone") || ""),
-        service: String(fd.get("service") || ""),
-        message: String(fd.get("message") || ""),
+        name: field("name"),
+        company: field("company"),
+        email: field("email"),
+        phone: field("phone"),
+        service: field("service"),
+        message: field("message"),
+        honeypot: field("_honey"),
       });
-      setStatus("success");
-      setMessage(`Inquiry sent successfully to ${INQUIRY_EMAIL}. We'll be in touch shortly.`);
       form.reset();
-    } catch (err) {
-      console.error(err);
+      setStatus("success");
+    } catch {
       setStatus("error");
-      setMessage("Could not send inquiry. Please try again, or email us directly.");
     } finally {
-      setSubmitting(false);
+      submitting.current = false;
     }
   };
 
   return (
-    <form className="contact-form" onSubmit={onSubmit} noValidate>
+    <form className="contact-form" onSubmit={onSubmit} aria-busy={status === "submitting"}>
       <div className="form-row">
-        <div className="form-group">
-          <label htmlFor="name">Full Name</label>
-          <input id="name" name="name" type="text" placeholder="Your name" required />
+        <div className="form-field">
+          <label htmlFor={`${id}-name`}>Full name <span>*</span></label>
+          <input id={`${id}-name`} name="name" autoComplete="name" placeholder="Your name" required pattern=".*\S.*" maxLength={120} />
         </div>
-        <div className="form-group">
-          <label htmlFor="company">Company</label>
-          <input id="company" name="company" type="text" placeholder="Company name" />
+        <div className="form-field">
+          <label htmlFor={`${id}-company`}>Company</label>
+          <input id={`${id}-company`} name="company" autoComplete="organization" placeholder="Company name" maxLength={160} />
         </div>
       </div>
       <div className="form-row">
-        <div className="form-group">
-          <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" placeholder="your@email.com" required />
+        <div className="form-field">
+          <label htmlFor={`${id}-email`}>Email <span>*</span></label>
+          <input id={`${id}-email`} name="email" type="email" autoComplete="email" placeholder="you@company.com" required maxLength={254} />
         </div>
-        <div className="form-group">
-          <label htmlFor="phone">Phone</label>
-          <input id="phone" name="phone" type="tel" placeholder="+880..." />
+        <div className="form-field">
+          <label htmlFor={`${id}-phone`}>Phone</label>
+          <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" placeholder="+880" maxLength={40} />
         </div>
       </div>
-      <div className="form-group">
-        <label htmlFor="service">Service Interest</label>
-        <select id="service" name="service" defaultValue="">
-          <option value="" disabled>
-            Select a service
-          </option>
-          <option>Electrical &amp; Power Distribution</option>
-          <option>Fire &amp; Life Safety Solutions</option>
-          <option>Solar EPC Solutions</option>
-          <option>Civil &amp; Industrial Construction</option>
-          <option>Other / General Inquiry</option>
+      <div className="form-field">
+        <label htmlFor={`${id}-service`}>Service interest</label>
+        <select id={`${id}-service`} name="service" defaultValue={selectedService}>
+          <option value="">Select a service</option>
+          {services.map((service) => <option key={service.path}>{service.title}</option>)}
+          <option>General inquiry</option>
         </select>
       </div>
-      <div className="form-group">
-        <label htmlFor="message">Message</label>
-        <textarea id="message" name="message" placeholder="Describe your project requirements..." required />
+      <div className="form-field">
+        <label htmlFor={`${id}-message`}>Project details <span>*</span></label>
+        <textarea
+          id={`${id}-message`}
+          name="message"
+          placeholder="Describe your project and timeline"
+          defaultValue={selectedService && initialTopic ? `I'm interested in ${initialTopic.slice(0, 160)}.\n\n` : ""}
+          onInput={(event) => event.currentTarget.setCustomValidity("")}
+          required
+          maxLength={4000}
+          rows={4}
+        />
       </div>
-      <button className="btn-submit" type="submit" disabled={submitting}>
-        {submitting ? "Sending…" : "Send Inquiry"}
+      <input type="text" name="_honey" hidden tabIndex={-1} autoComplete="off" />
+      <button className="button button-dark form-submit" type="submit" disabled={status === "submitting"}>
+        {status === "submitting" ? "Sending…" : "Send inquiry"} <ArrowUpRight size={18} aria-hidden="true" />
       </button>
-      {status !== "idle" && <div className={`form-status ${status}`}>{message}</div>}
+      <div className="form-feedback" role="status">
+        {status === "success" && <p className="success-message">Your inquiry was submitted. Thank you for contacting Good Deal.</p>}
+        {status === "error" && <p className="error-message">We couldn’t submit your inquiry. Please try again or <a href={`mailto:${SALES_EMAIL}`}>email our sales team</a>.</p>}
+      </div>
     </form>
   );
 }

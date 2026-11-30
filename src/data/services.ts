@@ -1,48 +1,58 @@
 export interface ServiceCardData {
-  num: string;
+  path: string;
   title: string;
   description: string;
   tags: string[];
-  image: string;
-  icon: "electrical" | "fire" | "lightning" | "solar" | "construction";
+  homeImage: string;
+  directoryImage: string;
+  bannerImage: string;
+  icon: "electrical" | "fire" | "solar" | "construction";
 }
 
 export const services: ServiceCardData[] = [
   {
-    num: "01",
+    path: "/electrical-power-distribution",
     title: "Electrical & Power Distribution",
     description:
       "Comprehensive LV solutions utilizing 100% genuine components. Direct importer of MCB, MCCB, ACB, and VCB. Includes high-tech ESE lightning arresters, Surge Protection Devices (SPD), and precision earthing systems.",
     tags: ["Busbar Trunking", "MDB / SDB", "PFI Plants", "MCC & ATS", "ESE Arresters", "Grounding"],
-    image: "/images/electrical.jpg",
+    homeImage: "/images/electrical.jpg",
+    directoryImage: "/images/site/directory-electrical.webp",
+    bannerImage: "/images/site/electrical-banner.webp",
     icon: "electrical",
   },
   {
-    num: "02",
+    path: "/fire-life-safety-solutions",
     title: "Fire & Life Safety Solutions",
     description:
-      "Authorized partner of PCJ Industries Co., Ltd. (Thailand) for Bangladesh. UL-Listed fire steel doors, intelligent detection systems, automatic sprinklers, and NFPA-compliant hydrant systems.",
+      "UL-listed fire steel doors, intelligent detection systems, automatic sprinklers, and NFPA-compliant hydrant systems. Authorized seller of PCJ Industries fire steel doors in Bangladesh.",
     tags: ["UL-Listed Doors", "Sprinklers", "NFPA Hydrants", "Detection"],
-    image: "/images/fire-safety.jpg",
+    homeImage: "/images/fire-safety.jpg",
+    directoryImage: "/images/site/directory-fire.webp",
+    bannerImage: "/images/site/fire-banner.webp",
     icon: "fire",
   },
 
   {
-    num: "03",
+    path: "/sustainable-solar-solutions",
     title: "Sustainable Solar Solutions",
     description:
       "Full EPC (Engineering, Procurement & Construction) services for industrial-grade solar power plants. Specialized Operations & Maintenance including cleaning and routine maintenance to maximize ROI.",
     tags: ["Full EPC", "Industrial Grade", "O&M Services"],
-    image: "/images/solar.jpg",
+    homeImage: "/images/site/home-solar-card.webp",
+    directoryImage: "/images/site/directory-solar.webp",
+    bannerImage: "/images/site/solar-banner.webp",
     icon: "solar",
   },
   {
-    num: "04",
+    path: "/civil-industrial-construction",
     title: "Civil & Industrial Construction",
     description:
       "Expert execution of heavy-duty factory sheds, warehouses, and specialized machinery foundations. Comprehensive project management from soil analysis and architectural planning to structural reinforcement.",
     tags: ["Factory Sheds", "Warehouses", "Foundations", "Project Mgmt"],
-    image: "/images/construction.jpg",
+    homeImage: "/images/site/home-construction-card.webp",
+    directoryImage: "/images/site/directory-construction.webp",
+    bannerImage: "/images/site/construction-banner.webp",
     icon: "construction",
   },
 ];
