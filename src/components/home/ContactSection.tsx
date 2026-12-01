@@ -30,7 +30,7 @@ export function ContactSection() {
             <div>
               <dt><Mail size={18} aria-hidden="true" /> Email</dt>
               <dd>
-                {[SALES_EMAIL, INQUIRY_EMAIL, "supplychain@gooddeal-bd.com", "good.deal326@gmail.com"].map((email) => (
+                {[SALES_EMAIL, INQUIRY_EMAIL, "supplychain@gooddeal-bd.com"].map((email) => (
                   <a key={email} href={`mailto:${email}`}>{email}</a>
                 ))}
               </dd>

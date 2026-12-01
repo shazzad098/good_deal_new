@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { services } from "../data/services";
-import { sendInquiry, SALES_EMAIL } from "../lib/sendInquiry";
+import { sendInquiry, INQUIRY_EMAIL } from "../lib/sendInquiry";
 
 export function ContactForm({ initialService = "", initialTopic = "" }: {
   initialService?: string;
@@ -9,7 +9,8 @@ export function ContactForm({ initialService = "", initialTopic = "" }: {
 }) {
   const id = useId();
   const submitting = useRef(false);
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error" | "activation-required">("idle");
+  const [emailDraft, setEmailDraft] = useState(`mailto:${INQUIRY_EMAIL}`);
   const selectedService = services.find((service) => service.path === initialService)?.title ?? "";
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -29,19 +30,28 @@ export function ContactForm({ initialService = "", initialTopic = "" }: {
 
     submitting.current = true;
     setStatus("submitting");
+    const inquiry = {
+      name: field("name"),
+      company: field("company"),
+      email: field("email"),
+      phone: field("phone"),
+      service: field("service"),
+      message: field("message"),
+      honeypot: field("_honey"),
+    };
+    const draft = [
+      `Name: ${inquiry.name}`,
+      `Email: ${inquiry.email}`,
+      inquiry.company && `Company: ${inquiry.company}`,
+      inquiry.phone && `Phone: ${inquiry.phone}`,
+      inquiry.service && `Service: ${inquiry.service}`,
+    ].filter(Boolean).join("\r\n");
+    setEmailDraft(`mailto:${INQUIRY_EMAIL}?subject=${encodeURIComponent("New website inquiry — Good Deal")}&body=${encodeURIComponent(`${draft}\r\n\r\n${inquiry.message}`)}`);
 
     try {
-      await sendInquiry({
-        name: field("name"),
-        company: field("company"),
-        email: field("email"),
-        phone: field("phone"),
-        service: field("service"),
-        message: field("message"),
-        honeypot: field("_honey"),
-      });
-      form.reset();
-      setStatus("success");
+      const result = await sendInquiry(inquiry);
+      if (result === "accepted") form.reset();
+      setStatus(result === "accepted" ? "success" : result);
     } catch {
       setStatus("error");
     } finally {
@@ -98,7 +108,8 @@ export function ContactForm({ initialService = "", initialTopic = "" }: {
       </button>
       <div className="form-feedback" role="status">
         {status === "success" && <p className="success-message">Your inquiry was submitted. Thank you for contacting Good Deal.</p>}
-        {status === "error" && <p className="error-message">We couldn’t submit your inquiry. Please try again or <a href={`mailto:${SALES_EMAIL}`}>email our sales team</a>.</p>}
+      {status === "activation-required" && <p className="error-message">The website inquiry form is awaiting email verification. You can <a href={emailDraft}>open your inquiry as an email</a>.</p>}
+      {status === "error" && <p className="error-message">We couldn’t submit your inquiry. Try again or <a href={emailDraft}>open your inquiry as an email</a>.</p>}
       </div>
     </form>
   );
