@@ -31,21 +31,11 @@
 }
 
 .brand-mark {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 3px;
-  width: 38px;
-  height: 38px;
-  padding: 8px 0;
-  border-radius: 5px;
-  background: var(--accent);
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 7px;
+  background: white url("/images/good-deal-logo.jpg") -30px -2px / 100px auto no-repeat;
 }
-
-.brand-mark i { display: block; width: 4px; border-radius: 1px; background: #252725; transform: skew(-22deg); }
-.brand-mark i:nth-child(1) { height: 10px; }
-.brand-mark i:nth-child(2) { height: 16px; }
-.brand-mark i:nth-child(3) { height: 22px; }
 
 .brand-text { display: grid; gap: 3px; line-height: 1; }
 .brand-text strong { font: 800 1.21rem/.95 var(--heading); letter-spacing: -.065em; }

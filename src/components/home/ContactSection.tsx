@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ContactForm } from "../ContactForm";
 import { INQUIRY_EMAIL, SALES_EMAIL } from "../../lib/sendInquiry";
 
-const office = "18 No. East Merul Nimtola, Anandanagar Road, Badda, Dhaka-1215, Bangladesh";
+const office = "18 no. East Merul Nimtola, Ananda Nagar Road, Badda, Dhaka -1212";
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office)}`;
 
 export function ContactSection() {
@@ -21,7 +21,7 @@ export function ContactSection() {
           <dl className="contact-details">
             <div>
               <dt><MapPin size={19} aria-hidden="true" /> Head office</dt>
-              <dd><a href={directions} target="_blank" rel="noopener noreferrer">{office}</a></dd>
+              <dd><a href={directions} target="_blank" rel="noopener noreferrer">sang - {office}</a></dd>
             </div>
             <div>
               <dt><Phone size={18} aria-hidden="true" /> Phone</dt>

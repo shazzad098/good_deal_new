@@ -16,7 +16,7 @@ const navigation = [
 export function Wordmark() {
   return (
     <>
-      <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+      <span className="brand-mark" aria-hidden="true" />
       <span className="brand-text"><strong>GOOD DEAL<span>.</span></strong><small>Engineering &amp; Supply</small></span>
     </>
   );
