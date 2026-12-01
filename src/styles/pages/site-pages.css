@@ -149,6 +149,10 @@
 .form-field :focus-visible { outline-width: 2px; outline-offset: 2px; }
 .form-field textarea { resize: vertical; min-height: 88px; }
 .form-submit { justify-self: start; margin-top: 3px; }
+.button-email { color: var(--text); background: white; border: 1px solid var(--line); }
+.button-email:hover { background: var(--paper); }
+.draft-message { background: var(--paper); color: var(--muted); }
+.draft-message a { font-weight: 700; text-underline-offset: 2px; }
 .form-feedback > p { padding: 8px 11px; border-radius: 5px; font-size: .86rem; }
 .form-feedback:empty { margin-top: -12px; }
 .success-message { background: #edf6e8; color: #275638; }

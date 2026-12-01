@@ -1,7 +1,23 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { services } from "../data/services";
-import { sendInquiry, INQUIRY_EMAIL } from "../lib/sendInquiry";
+import { sendInquiry, INQUIRY_EMAIL, type InquiryPayload } from "../lib/sendInquiry";
+
+function inquiryDraft(inquiry: InquiryPayload) {
+  const subject = "New website inquiry — Good Deal";
+  const body = [
+    `Name: ${inquiry.name}`,
+    `Email: ${inquiry.email}`,
+    inquiry.company && `Company: ${inquiry.company}`,
+    inquiry.phone && `Phone: ${inquiry.phone}`,
+    inquiry.service && `Service: ${inquiry.service}`,
+  ].filter(Boolean).join("\r\n") + `\r\n\r\n${inquiry.message}`;
+
+  const gmail = new URL("https://mail.google.com/mail/");
+  gmail.search = new URLSearchParams({ view: "cm", fs: "1", to: INQUIRY_EMAIL, su: subject, body }).toString();
+  const mailtoParams = new URLSearchParams({ subject, body }).toString().replace(/\+/g, "%20");
+  return { gmail: gmail.href, mailto: `mailto:${INQUIRY_EMAIL}?${mailtoParams}` };
+}
 
 export function ContactForm({ initialService = "", initialTopic = "" }: {
   initialService?: string;
@@ -9,8 +25,8 @@ export function ContactForm({ initialService = "", initialTopic = "" }: {
 }) {
   const id = useId();
   const submitting = useRef(false);
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error" | "activation-required">("idle");
-  const [emailDraft, setEmailDraft] = useState(`mailto:${INQUIRY_EMAIL}`);
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error" | "activation-required" | "draft">("idle");
+  const [emailDraft, setEmailDraft] = useState<ReturnType<typeof inquiryDraft>>();
   const selectedService = services.find((service) => service.path === initialService)?.title ?? "";
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -28,8 +44,6 @@ export function ContactForm({ initialService = "", initialTopic = "" }: {
       return;
     }
 
-    submitting.current = true;
-    setStatus("submitting");
     const inquiry = {
       name: field("name"),
       company: field("company"),
@@ -39,15 +53,17 @@ export function ContactForm({ initialService = "", initialTopic = "" }: {
       message: field("message"),
       honeypot: field("_honey"),
     };
-    const draft = [
-      `Name: ${inquiry.name}`,
-      `Email: ${inquiry.email}`,
-      inquiry.company && `Company: ${inquiry.company}`,
-      inquiry.phone && `Phone: ${inquiry.phone}`,
-      inquiry.service && `Service: ${inquiry.service}`,
-    ].filter(Boolean).join("\r\n");
-    setEmailDraft(`mailto:${INQUIRY_EMAIL}?subject=${encodeURIComponent("New website inquiry — Good Deal")}&body=${encodeURIComponent(`${draft}\r\n\r\n${inquiry.message}`)}`);
+    const draft = inquiryDraft(inquiry);
+    setEmailDraft(draft);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    if (submitter instanceof HTMLButtonElement && submitter.value === "gmail") {
+      window.open(draft.gmail, "_blank", "noopener,noreferrer");
+      setStatus("draft");
+      return;
+    }
 
+    submitting.current = true;
+    setStatus("submitting");
     try {
       const result = await sendInquiry(inquiry);
       if (result === "accepted") form.reset();
@@ -103,13 +119,26 @@ export function ContactForm({ initialService = "", initialTopic = "" }: {
         />
       </div>
       <input type="text" name="_honey" hidden tabIndex={-1} autoComplete="off" />
-      <button className="button button-dark form-submit" type="submit" disabled={status === "submitting"}>
-        {status === "submitting" ? "Sending…" : "Send inquiry"} <ArrowUpRight size={18} aria-hidden="true" />
-      </button>
+      <div className="button-row form-submit">
+        <button className="button button-dark" type="submit" disabled={status === "submitting"}>
+          {status === "submitting" ? "Sending…" : "Send inquiry"} <ArrowUpRight size={18} aria-hidden="true" />
+        </button>
+        <button className="button button-email" type="submit" value="gmail" disabled={status === "submitting"}>
+          <Mail size={17} aria-hidden="true" /> Open in Gmail
+        </button>
+      </div>
       <div className="form-feedback" role="status">
         {status === "success" && <p className="success-message">Your inquiry was submitted. Thank you for contacting Good Deal.</p>}
-      {status === "activation-required" && <p className="error-message">The website inquiry form is awaiting email verification. You can <a href={emailDraft}>open your inquiry as an email</a>.</p>}
-      {status === "error" && <p className="error-message">We couldn’t submit your inquiry. Try again or <a href={emailDraft}>open your inquiry as an email</a>.</p>}
+        {emailDraft && (status === "error" || status === "activation-required" || status === "draft") && (
+          <p className={status === "draft" ? "draft-message" : "error-message"}>
+            {status === "error" && "The form service did not confirm your inquiry. "}
+            {status === "activation-required" && "The website form is awaiting verification. "}
+            {status === "draft" && "Review your draft and press Send in Gmail. "}
+            <a href={emailDraft.gmail} target="_blank" rel="noopener noreferrer">Open the draft in Gmail</a>
+            {" or "}
+            <a href={emailDraft.mailto}>use your email app</a>.
+          </p>
+        )}
       </div>
     </form>
   );
